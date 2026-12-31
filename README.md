@@ -28,12 +28,12 @@
 ```toml
 [mcp_servers.todo-hub]
 command = "npx"
-args = ["-y", "github:Westredtomato/antigravity-todo-hub"]
+args = ["-y", "github:Westredtomato/todo-hub-mcp"]
 ```
 
 #### Claude Code
 ```bash
-claude mcp add todo-hub -- npx -y github:Westredtomato/antigravity-todo-hub
+claude mcp add todo-hub -- npx -y github:Westredtomato/todo-hub-mcp
 ```
 
 #### Cursor / Windsurf / DeepSeek Harness / 通用 `mcp.json`
@@ -42,20 +42,20 @@ claude mcp add todo-hub -- npx -y github:Westredtomato/antigravity-todo-hub
   "mcpServers": {
     "todo-hub": {
       "command": "npx",
-      "args": ["-y", "github:Westredtomato/antigravity-todo-hub"]
+      "args": ["-y", "github:Westredtomato/todo-hub-mcp"]
     }
   }
 }
 ```
 
-> 如果更偏好本地固定路径（离线秒启），先 `git clone https://github.com/Westredtomato/antigravity-todo-hub.git ~/.todo-hub-app`，然后把 `command` 设为 `"node"`、`args` 设为 `["/你的路径/.todo-hub-app/dist/server.mjs"]` 即可，**无需 `npm install`**。
+> 如果更偏好本地固定路径（离线秒启），先 `git clone https://github.com/Westredtomato/todo-hub-mcp.git ~/.todo-hub-app`，然后把 `command` 设为 `"node"`、`args` 设为 `["/你的路径/.todo-hub-app/dist/server.mjs"]` 即可，**无需 `npm install`**。
 
 ---
 
 ### 方式 2：作为 Antigravity 插件安装（带原生侧边栏面板）
 
 ```bash
-git clone https://github.com/Westredtomato/antigravity-todo-hub.git ~/.gemini/config/plugins/todo-hub
+git clone https://github.com/Westredtomato/todo-hub-mcp.git ~/.gemini/config/plugins/todo-hub
 ```
 
 Antigravity 会自动发现并加载，在左侧栏和右侧辅助面板 `+` 菜单中出现 **「待办清单」** 入口。
@@ -67,7 +67,7 @@ Antigravity 会自动发现并加载，在左侧栏和右侧辅助面板 `+` 菜
 如果你在用 Codex / Claude Code / DeepSeek Harness 等纯命令行工具，又想随时打开可视化拖拽面板：
 
 ```bash
-npx -y github:Westredtomato/antigravity-todo-hub --web
+npx -y github:Westredtomato/todo-hub-mcp --web
 # 或本地克隆后：
 node dist/server.mjs --web --port 4789
 ```
