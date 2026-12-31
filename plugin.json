@@ -1,0 +1,15 @@
+{
+  "name": "todo-hub",
+  "displayName": "待办清单",
+  "version": "2.0.0",
+  "description": "Local-first draggable to-do list plugin for Antigravity with High/Medium/Low priority groups, inline title editing, tag filtering, and bidirectional AI sync. Zero accounts, works out of the box.",
+  "author": "Westredtomato",
+  "homepage": "https://github.com/Westredtomato/antigravity-todo-hub",
+  "repository": "https://github.com/Westredtomato/antigravity-todo-hub",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "打开我的待办清单面板",
+    "把当前正在推进的任务加到高优待办里",
+    "整理并列出我目前所有未完成的待办事项"
+  ]
+}
