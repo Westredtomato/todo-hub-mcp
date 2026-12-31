@@ -7,7 +7,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const distDir = path.join(__dirname, 'dist');
 fs.mkdirSync(distDir, { recursive: true });
 
-// 1. Copy/bundle server
+// 1. Bundle MCP + standalone web server into a single executable file
 await esbuild.build({
   entryPoints: [path.join(__dirname, 'src/server/index.mjs')],
   bundle: true,
@@ -16,9 +16,10 @@ await esbuild.build({
   target: 'node20',
   outfile: path.join(distDir, 'server.mjs'),
   banner: {
-    js: `import { createRequire as __createRequire } from 'node:module'; const require = __createRequire(import.meta.url);`,
+    js: `#!/usr/bin/env node\nimport { createRequire as __createRequire } from 'node:module'; const require = __createRequire(import.meta.url);`,
   },
 });
+fs.chmodSync(path.join(distDir, 'server.mjs'), 0o755);
 
 // 2. Bundle UI JS into memory and inline into single self-contained HTML
 const uiResult = await esbuild.build({

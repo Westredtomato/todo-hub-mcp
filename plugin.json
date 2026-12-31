@@ -1,8 +1,8 @@
 {
   "name": "todo-hub",
   "displayName": "待办清单",
-  "version": "2.0.0",
-  "description": "Local-first draggable to-do list plugin for Antigravity with High/Medium/Low priority groups, inline title editing, tag filtering, and bidirectional AI sync. Zero accounts, works out of the box.",
+  "version": "2.1.0",
+  "description": "Local-first draggable to-do list MCP server & interactive UI (High/Medium/Low priority groups, inline editing, tag filtering). Works out of the box with Antigravity, Codex, Claude Code, Cursor, DeepSeek Harness, and any MCP client.",
   "author": "Westredtomato",
   "homepage": "https://github.com/Westredtomato/antigravity-todo-hub",
   "repository": "https://github.com/Westredtomato/antigravity-todo-hub",

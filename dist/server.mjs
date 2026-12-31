@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 import { createRequire as __createRequire } from 'node:module'; const require = __createRequire(import.meta.url);
 var __create = Object.create;
 var __defProp = Object.defineProperty;
@@ -3760,7 +3761,7 @@ var require_schemes = __commonJS({
       urnComponent.nss = (uuidComponent.uuid || "").toLowerCase();
       return urnComponent;
     }
-    var http = (
+    var http2 = (
       /** @type {SchemeHandler} */
       {
         scheme: "http",
@@ -3773,7 +3774,7 @@ var require_schemes = __commonJS({
       /** @type {SchemeHandler} */
       {
         scheme: "https",
-        domainHost: http.domainHost,
+        domainHost: http2.domainHost,
         parse: httpParse,
         serialize: httpSerialize
       }
@@ -3817,7 +3818,7 @@ var require_schemes = __commonJS({
     var SCHEMES = (
       /** @type {Record<SchemeName, SchemeHandler>} */
       {
-        http,
+        http: http2,
         https,
         ws,
         wss,
@@ -12776,11 +12777,11 @@ var Protocol = class {
    *
    * The Protocol object assumes ownership of the Transport, replacing any callbacks that have already been set, and expects that it is the only user of the Transport instance going forward.
    */
-  async connect(transport2) {
+  async connect(transport) {
     if (this._transport) {
       throw new Error("Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection.");
     }
-    this._transport = transport2;
+    this._transport = transport;
     const _onclose = this.transport?.onclose;
     this._transport.onclose = () => {
       _onclose?.();
@@ -14371,6 +14372,7 @@ var StdioServerTransport = class {
 // src/server/index.mjs
 import crypto from "node:crypto";
 import fs from "node:fs";
+import http from "node:http";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -14378,8 +14380,10 @@ var __dirname = path.dirname(fileURLToPath(import.meta.url));
 var APP_URI = "ui://todo-hub/app.html";
 function parseArgs(argv) {
   const opts = {
-    dataDir: path.join(os.homedir(), ".gemini", "config", "plugin-data", "todo-hub"),
-    appHtml: path.join(__dirname, "app.html")
+    dataDir: process.env.TODO_HUB_DATA_DIR || path.join(os.homedir(), ".todo-hub"),
+    appHtml: path.join(__dirname, "app.html"),
+    web: false,
+    port: Number(process.env.TODO_HUB_PORT) || 4789
   };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
@@ -14391,6 +14395,12 @@ function parseArgs(argv) {
       opts.appHtml = argv[++i];
     } else if (arg.startsWith("--app-html=")) {
       opts.appHtml = arg.slice("--app-html=".length);
+    } else if (arg === "--web") {
+      opts.web = true;
+    } else if (arg === "--port" && argv[i + 1]) {
+      opts.port = Number(argv[++i]) || opts.port;
+    } else if (arg.startsWith("--port=")) {
+      opts.port = Number(arg.slice("--port=".length)) || opts.port;
     }
   }
   return opts;
@@ -14659,8 +14669,7 @@ server.setRequestHandler(ReadResourceRequestSchema, async (request) => {
     ]
   };
 });
-server.setRequestHandler(CallToolRequestSchema, async (request) => {
-  const { name, arguments: args = {} } = request.params;
+function handleToolCall(name, args = {}) {
   if (name === "open_dashboard" || name === "app_get_state") {
     const payload = getStatePayload();
     const active = payload.todos.filter((t) => t.status !== "done").length;
@@ -14707,6 +14716,48 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
     isError: true,
     content: [{ type: "text", text: `Unknown tool: ${name}` }]
   };
-});
-var transport = new StdioServerTransport();
-await server.connect(transport);
+}
+server.setRequestHandler(
+  CallToolRequestSchema,
+  async (request) => handleToolCall(request.params.name, request.params.arguments || {})
+);
+function startWebServer(port) {
+  const htmlPath = process.env.TODO_HUB_APP_HTML || config2.appHtml;
+  const webServer = http.createServer((req, res) => {
+    if (req.method === "GET" && (req.url === "/" || req.url === "/index.html")) {
+      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+      res.end(fs.readFileSync(htmlPath, "utf8"));
+      return;
+    }
+    if (req.method === "POST" && req.url === "/api/call") {
+      let body = "";
+      req.on("data", (chunk) => {
+        body += chunk;
+      });
+      req.on("end", () => {
+        try {
+          const { name, arguments: args = {} } = JSON.parse(body || "{}");
+          const result = handleToolCall(name, args);
+          res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
+          res.end(JSON.stringify(result));
+        } catch (err) {
+          res.writeHead(400, { "Content-Type": "application/json; charset=utf-8" });
+          res.end(JSON.stringify({ isError: true, content: [{ type: "text", text: String(err.message || err) }] }));
+        }
+      });
+      return;
+    }
+    res.writeHead(404);
+    res.end("Not found");
+  });
+  webServer.listen(port, "127.0.0.1", () => {
+    console.log(`Todo Hub web UI running at http://127.0.0.1:${port}`);
+    console.log(`Data file: ${TODOS_FILE}`);
+  });
+}
+if (config2.web) {
+  startWebServer(config2.port);
+} else {
+  const transport = new StdioServerTransport();
+  await server.connect(transport);
+}

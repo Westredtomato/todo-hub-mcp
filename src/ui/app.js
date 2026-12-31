@@ -50,8 +50,20 @@ function compareOrder(a, b) {
   return String(b.updatedAt || '').localeCompare(String(a.updatedAt || ''));
 }
 
+const isStandaloneWeb = window.parent === window;
+
 async function callServer(name, args = {}) {
-  const res = await app.callServerTool({ name, arguments: args });
+  let res;
+  if (isStandaloneWeb) {
+    const httpRes = await fetch('/api/call', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, arguments: args }),
+    });
+    res = await httpRes.json();
+  } else {
+    res = await app.callServerTool({ name, arguments: args });
+  }
   if (res?.isError) {
     throw new Error(res?.content?.[0]?.text || '操作失败');
   }
@@ -569,6 +581,10 @@ app.ontoolresult = (result) => {
 app.onhostcontextchanged = applyHostCtx;
 
 (async () => {
+  if (isStandaloneWeb) {
+    await refreshState(true);
+    return;
+  }
   try {
     await app.connect();
     applyHostCtx(app.getHostContext());

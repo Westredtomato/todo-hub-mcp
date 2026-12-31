@@ -1,10 +1,15 @@
 {
-  "name": "antigravity-todo-hub",
-  "version": "1.0.0",
-  "private": true,
+  "name": "todo-hub-mcp",
+  "version": "2.1.0",
+  "description": "Local-first draggable to-do list MCP server & UI for Antigravity, Codex, Claude Code, Cursor, DeepSeek Harness, and any MCP client.",
+  "license": "MIT",
   "type": "module",
+  "bin": {
+    "todo-hub": "./dist/server.mjs"
+  },
   "scripts": {
-    "build": "node build.mjs"
+    "build": "node build.mjs",
+    "web": "node dist/server.mjs --web"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.12.1",
